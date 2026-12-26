@@ -1,0 +1,19 @@
+PkgManager 0.3.9 — SELF blocker diagnostics
+
+What changed:
+- The audit now collects every non-unwrappable SELF/FSELF candidate in a separate blocker list.
+- The blocker list is printed before the potentially long structural listing, so the single rejected file cannot be hidden by the 100-line detail cap.
+- Each blocker includes the exact relative path and the parser's concrete rejection reason. Up to eight partial segment diagnostics are shown for that file.
+- Audit wording no longer asserts that every unsupported file is encrypted; an unsupported layout is not proof of encryption.
+- Both PKG and extracted-folder audit paths receive the same diagnostics.
+- The full source snapshot also includes the array Length correction in BackportBuildService.
+
+Important:
+This is a diagnostic update, not a blanket acceptance of unsupported SELF files. It intentionally does not bypass encryption, compression, signature, or unknown-layout checks. The current screenshot proves 14 of 15 files are readable as plaintext FSELF; the remaining file needs its exact parser reason before safe support can be implemented.
+
+Other independent blocker visible in the supplied audit: SYSTEM_VER declares 9.00 while the selected target is 6.720. This update does not alter firmware metadata or claim runtime compatibility.
+
+Build on Linux Mint:
+export DOTNET_ROOT="$HOME/dotnet-clean"
+export PATH="$DOTNET_ROOT:$PATH"
+dotnet publish src/PkgManager.Android/PkgManager.Android.csproj -f net10.0-android -c Release -r android-arm64
