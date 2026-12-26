@@ -59,7 +59,7 @@ jobs:
       - name: Find APK
         run: |
           APK=$(find src/PkgManager.Android/bin/Release \
-         -type f -name '*-Signed.apk' -print -quit)
+         -type f -name '*-Signed.apk' -print -quit) 
           test -n "$APK"
           cp "$APK" PkgManager-Android-arm64.apk
 
