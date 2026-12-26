@@ -19,7 +19,8 @@ internal sealed record BackportAuditResult(
     int NotScannedCandidates,
     string CategoryCode,
     bool DeclaredFirmwarePasses,
-    string SourceKind);
+    string SourceKind,
+    int PreservedSelfFiles = 0);
 
 /// <summary>
 /// Read-only backport audit for PKG files and extracted game/dump folders. It reads
@@ -292,7 +293,7 @@ internal sealed class BackportAuditService
 
         report.AppendLine();
         report.Append("This audit does not modify the original PKG. Plaintext FSELF support is limited to fake SELF containers with validated, unencrypted and uncompressed payloads; retail/encrypted SELF decryption is not implemented. Update/base-game digest linking and DLC backports are also not implemented.");
-        return new BackportAuditResult(report.ToString(), candidateEntries.Count, selfCount, plainFselfCount, elfCount, unknownCount, notScanned, categoryCode, passes, "pkg");
+        return new BackportAuditResult(report.ToString(), candidateEntries.Count, selfCount, plainFselfCount, elfCount, unknownCount, notScanned, categoryCode, passes, "pkg", preservedUnsupportedSelfCount);
     }
 
     public Task<BackportAuditResult> AnalyzeFolderAsync(
@@ -504,7 +505,7 @@ internal sealed class BackportAuditService
 
         report.AppendLine();
         report.Append("The selected folder is read-only during audit. Plaintext FSELF payloads can be unwrapped without decryption; encrypted/retail SELF is not supported. Building stages a separate working copy; the selected dump/game folder is not modified.");
-        return new BackportAuditResult(report.ToString(), candidateFiles.Count, selfCount, plainFselfCount, elfCount, unknownCount, notScanned, categoryCode, passes, "folder");
+        return new BackportAuditResult(report.ToString(), candidateFiles.Count, selfCount, plainFselfCount, elfCount, unknownCount, notScanned, categoryCode, passes, "folder", preservedUnsupportedSelfCount);
     }
 
     private sealed record FolderCandidate(string RelativePath, string FullPath, long Size);

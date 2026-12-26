@@ -2379,7 +2379,7 @@ public sealed class MainActivity : Activity
             CategoryCode: "gd",
             UnrecognizedFiles: 0,
             NotScannedCandidates: 0
-        } && lastBackportAudit.SelfFiles == lastBackportAudit.PlainFselfFiles &&
+        } && lastBackportAudit.SelfFiles == lastBackportAudit.PlainFselfFiles + lastBackportAudit.PreservedSelfFiles &&
              (lastBackportAudit.PlainElfFiles > 0 || lastBackportAudit.PlainFselfFiles > 0) &&
              lastBackportAudit.SourceKind == backportSourceKind &&
              lastBackportAuditSourceKey is not null &&
@@ -2440,8 +2440,8 @@ public sealed class MainActivity : Activity
                 ? "No completed audit is available. Run the deep source audit again."
                 : audit.CategoryCode != "gd"
                     ? $"This package is CATEGORY={audit.CategoryCode}; the selected builder does not support it."
-                    : audit.SelfFiles > audit.PlainFselfFiles
-                        ? $"The audit found {audit.SelfFiles - audit.PlainFselfFiles} SELF file(s) that are encrypted, compressed, retail, or use an unsupported layout. Only plaintext fake-SELF payloads can be unwrapped; building is blocked."
+                    : audit.SelfFiles > audit.PlainFselfFiles + audit.PreservedSelfFiles
+                        ? $"The audit found {audit.SelfFiles - audit.PlainFselfFiles - audit.PreservedSelfFiles} SELF file(s) that are encrypted, compressed, retail, or use an unsupported layout. Only plaintext fake-SELF payloads can be unwrapped; building is blocked."
                         : audit.UnrecognizedFiles > 0 || audit.NotScannedCandidates > 0
                             ? $"The audit found {audit.UnrecognizedFiles} unrecognized and {audit.NotScannedCandidates} unscanned candidate file(s). Resolve these before building."
                             : audit.PlainElfFiles == 0 && audit.PlainFselfFiles == 0
