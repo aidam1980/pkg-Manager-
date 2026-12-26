@@ -1,0 +1,72 @@
+
+name: Build PkgManager Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
+
+      - name: Install Android workload
+        run: dotnet workload install android
+
+      - name: Restore
+        run: dotnet restore PkgManager.Android.sln
+
+      - name: Build APK
+        run: |
+          dotnet publish \
+            src/PkgManager.Android/PkgManager.Android.csproj \
+            -c Release \
+            -f net10.0-android \
+            -r android-arm64 \
+            --no-restore
+
+      - name: Find APK
+        run: |
+          APK=$(find src/PkgManager.Android/bin/Release \
+            -type f -name '*.apk' -print -quit)
+          test -n "$APK"
+          cp "$APK" PkgManager-Android-arm64.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PkgManager-Android-arm64
+          path: PkgManager-Android-arm64.apk
+          retention-days: 14
+
